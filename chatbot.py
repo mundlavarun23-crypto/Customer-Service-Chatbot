@@ -1,33 +1,79 @@
-print("🤖 Welcome to Customer Service Chatbot!")
-print("Type 'bye' to exit the chatbot.")
+import streamlit as st
 
-while True:
-    user_input = input("\nYou: ").lower()
+st.set_page_config(
+    page_title="Customer Service Chatbot",
+    page_icon="🤖"
+)
 
-    if user_input == "hello" or user_input == "hi":
-        print("Bot: Hello! How can I help you?")
+st.title("🤖 Customer Service Chatbot")
+st.caption("Your Virtual Customer Support Assistant")
 
-    elif "working hours" in user_input:
-        print("Bot: Our working hours are 9 AM to 6 PM, Monday to Saturday.")
+def chatbot_response(message):
+    message = message.lower().strip()
 
-    elif "order" in user_input:
-        print("Bot: Please provide your order ID to check your order status.")
+    if message in ["hello", "hi", "hey"]:
+        return "Hello! How can I help you?"
 
-    elif "delivery" in user_input:
-        print("Bot: Orders are usually delivered within 3-5 business days.")
+    elif "working hours" in message:
+        return "Our working hours are 9 AM to 6 PM, Monday to Saturday."
 
-    elif "payment" in user_input:
-        print("Bot: We accept credit cards, debit cards, UPI and cash on delivery.")
+    elif "return" in message:
+        return "You can return eligible products within 7 days of delivery."
 
-    elif "return" in user_input:
-        print("Bot: You can return eligible products within 7 days of delivery.")
+    elif "payment" in message:
+        return "We accept credit cards, debit cards, UPI and cash on delivery."
 
-    elif "contact" in user_input or "support" in user_input:
-        print("Bot: You can contact our support team at support@example.com.")
+    elif "delivery" in message:
+        return "Orders are usually delivered within 3-5 business days."
 
-    elif user_input == "bye" or user_input == "exit":
-        print("Bot: Thank you for contacting us. Have a great day! 😊")
-        break
+    elif "order" in message:
+        return "Please contact customer support to check your order status."
+
+    elif "contact" in message or "support" in message:
+        return "Demo support email: support@example.com"
+
+    elif message in ["bye", "exit"]:
+        return "Thank you for contacting us. Have a great day!"
 
     else:
-        print("Bot: Sorry, I didn't understand your question.")
+        return "Sorry, I didn't understand your question. Please try again."
+
+with st.sidebar:
+    st.header("Customer Support")
+    st.write("You can ask me about:")
+    st.write("📦 Order status")
+    st.write("🚚 Delivery")
+    st.write("💳 Payment methods")
+    st.write("🔄 Return policy")
+    st.write("🕒 Working hours")
+    st.write("📞 Customer support")
+
+    if st.button("Clear Chat"):
+        st.session_state.messages = []
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+with st.chat_message("assistant"):
+    st.write("Welcome! How can I help you today?")
+
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.write(message["content"])
+
+if prompt := st.chat_input("Type your question here..."):
+    st.session_state.messages.append(
+        {"role": "user", "content": prompt}
+    )
+
+    with st.chat_message("user"):
+        st.write(prompt)
+
+    response = chatbot_response(prompt)
+
+    with st.chat_message("assistant"):
+        st.write(response)
+
+    st.session_state.messages.append(
+        {"role": "assistant", "content": response}
+    )
